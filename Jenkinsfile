@@ -31,7 +31,7 @@ pipeline {
             steps {
                 dir('backend') {
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                        sh 'mvn sonar:sonar -Dsonar.projectKey=studentmang -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN'
+                                                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=studentmang -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN'
                     }
                 }
             }
