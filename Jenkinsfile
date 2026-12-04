@@ -6,6 +6,10 @@ pipeline {
         maven 'M2_HOME'
     }
 
+    environment {
+        IMAGE_NAME = 'emnabelhassen/studentmang-app'
+    }
+
     stages {
         stage('Récupération du projet') {
             steps {
@@ -22,11 +26,33 @@ pipeline {
                 }
             }
         }
+
+        stage('Création de l\'image Docker') {
+            steps {
+                dir('backend') {
+                    sh 'docker build -t $IMAGE_NAME:latest .'
+                }
+            }
+        }
+
+        stage('Push de l\'image sur Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push $IMAGE_NAME:latest'
+                }
+            }
+        }
     }
 
     post {
         success {
             archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
+        }
+        always {
+            sh 'docker logout || true'
         }
     }
 }
