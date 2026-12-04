@@ -27,6 +27,16 @@ pipeline {
             }
         }
 
+        stage('Analyse de la qualité du code (SonarQube)') {
+            steps {
+                dir('backend') {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=studentmang -Dsonar.host.url=http://localhost:9000 -Dsonar.token=$SONAR_TOKEN'
+                    }
+                }
+            }
+        }
+
         stage('Création de l\'image Docker') {
             steps {
                 dir('backend') {
